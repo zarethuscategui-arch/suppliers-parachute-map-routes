@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suppliers Map - Bogotá</title>
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f5f7fa;
+    }
+
+    .header {
+      padding: 20px;
+      background: white;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      z-index: 1000;
+      position: relative;
+    }
+
+    .header h1 {
+      font-size: 30px;
+      color: #1f2937;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      color: #6b7280;
+      font-size: 15px;
+    }
+
+    #map {
+      height: calc(100vh - 110px);
+      width: 100%;
+    }
+
+    .legend {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      background: white;
+      padding: 14px;
+      border-radius: 14px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      z-index: 1000;
+      width: 260px;
+    }
+
+    .legend h3 {
+      margin-bottom: 10px;
+      color: #111827;
+      font-size: 16px;
+    }
+
+    .legend-item {
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: #374151;
+    }
+
+    .supplier-name {
+      font-weight: bold;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+
+    .popup-title {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: #111827;
+    }
+
+    .popup-address {
+      color: #4b5563;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Supplier Network Map – Bogotá</h1>
+    <p>Interactive map showing the strategic location of suppliers and operational partners in Bogotá. Updated with visible labels and addresses for presentation screenshots.</p>
+  </div>
+
+  <div id="map"></div>
+
+  <div class="legend">
+    <h3>Logistics Network</h3>
+
+    <div class="legend-item">
+      <div class="supplier-name">Gildan Jesed Clothing</div>
+      Textiles Supplier<br><small>Cl. 63b #17-60, Barrios Unidos</small>
+    </div>
+
+    <div class="legend-item">
+      <div class="supplier-name">Kronos Impresiones</div>
+      Printing Supplier<br><small>Cl. 24d Bis #99-22, Bogotá</small>
+    </div>
+
+    <div class="legend-item">
+      <div class="supplier-name">Recuperar SAS / Ecoresiduos</div>
+      Recycling Supplier<br><small>Cra. 71B #48A-15, Bogotá</small>
+    </div>
+
+    <div class="legend-item">
+      <div class="supplier-name">Vivero y Floristería Local 58</div>
+      Seeds Supplier<br><small>Cl. 66 #23-30</small>
+    </div>
+
+    <div class="legend-item">
+      <div class="supplier-name">Tostao / OMA / Juan Valdez</div>
+      Coffee & Strategic Locations<br><small>CC Hayuelos / Calle 26</small>
+    </div>
+
+    <div class="legend-item">
+      <div class="supplier-name">Central Warehouse</div>
+      Fontibón Industrial Logistics Hub
+    </div>
+
+    <div class="legend-item">
+      <div class="supplier-name">Blue Dashed Route</div>
+      Optimized transportation route
+    </div>
+  </div>
+
+  <script>
+    const map = L.map('map').setView([4.6765, -74.0820], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const warehouse = {
+      name: 'Central Warehouse',
+      type: 'Main Distribution Center',
+      address: 'Fontibón Industrial and Logistics Corridor, near Zona Franca de Bogotá and Avenida El Dorado',
+      coords: [4.6895, -74.1450]
+    };
+
+    const suppliers = [
+      {
+        name: 'Gildan Jesed Clothing',
+        type: 'Textiles Supplier',
+        address: 'Cl. 63b #17-60, Barrios Unidos',
+        travelTime: '28 minutes',
+        logistics: 'Efficient due to direct access through Avenida Calle 63 and centralized northern distribution coverage.',
+        coords: [4.6545, -74.0735]
+      },
+      {
+        name: 'Kronos Impresiones',
+        type: 'Printing Supplier',
+        address: 'Cl. 24d Bis #99-22, Bogotá',
+        travelTime: '8 minutes',
+        logistics: 'Strategically close to the warehouse, reducing transportation costs and delivery lead times.',
+        coords: [4.6905, -74.1360]
+      },
+      {
+        name: 'Recuperar SAS / Ecoresiduos SAS',
+        type: 'Recycling Supplier',
+        address: 'Cra. 71B #48A-15, Bogotá',
+        travelTime: '18 minutes',
+        logistics: 'Located near major urban corridors, allowing efficient recycling and reverse logistics operations.',
+        coords: [4.6672, -74.1038]
+      },
+      {
+        name: 'Vivero y Floristería Local 58',
+        type: 'Seeds Supplier',
+        address: 'Cl. 66 #23-30',
+        travelTime: '24 minutes',
+        logistics: 'Central urban accessibility supports fast replenishment and flexible delivery schedules.',
+        coords: [4.6598, -74.0840]
+      },
+      {
+        name: 'Tostao / OMA / Juan Valdez',
+        type: 'Coffee & Strategic Locations',
+        address: 'CC Hayuelos / Calle 26 Industrial Zone',
+        travelTime: '12 minutes',
+        logistics: 'Close proximity to Avenida El Dorado and airport corridors improves commercial connectivity.',
+        coords: [4.6760, -74.1245]
+      }
+    ];
+
+    const warehouseIcon = L.icon({
+      iconUrl: 'https://cdn-icons-png.flaticon.com/512/684/684908.png',
+      iconSize: [38, 38],
+      iconAnchor: [19, 38]
+    });
+
+    const warehouseMarker = L.marker(warehouse.coords, {
+      icon: warehouseIcon
+    }).addTo(map);
+
+    warehouseMarker.bindPopup(`
+      <div class="popup-title">${warehouse.name}</div>
+      <div><strong>Category:</strong> ${warehouse.type}</div>
+      <div class="popup-address">${warehouse.address}</div>
+    `);
+
+    warehouseMarker.bindTooltip('Central Warehouse', {
+      permanent: true,
+      direction: 'top',
+      offset: [0, -10]
+    }).openTooltip();
+
+    suppliers.forEach((supplier) => {
+      const marker = L.marker(supplier.coords).addTo(map);
+
+      marker.bindTooltip(supplier.name, {
+        permanent: true,
+        direction: 'top',
+        offset: [0, -10]
+      }).openTooltip();
+
+      marker.bindPopup(`
+        <div class="popup-title">${supplier.name}</div>
+        <div><strong>Category:</strong> ${supplier.type}</div>
+        <div><strong>Distance from Warehouse:</strong> ${supplier.travelTime}</div>
+        <div class="popup-address">${supplier.address}</div>
+        <br>
+        <div><strong>Logistics Efficiency:</strong></div>
+        <div style="font-size:13px; color:#374151; margin-top:4px;">${supplier.logistics}</div>
+      `);
+    });
+
+    const group = new L.featureGroup(
+      suppliers.map(s => L.marker(s.coords))
+    );
+
+    const optimizedRoute = [
+      warehouse.coords,
+      [4.6905, -74.1360],
+      [4.6760, -74.1245],
+      [4.6672, -74.1038],
+      [4.6598, -74.0840],
+      [4.6545, -74.0735],
+      warehouse.coords
+    ];
+
+    const routeLine = L.polyline(optimizedRoute, {
+      color: '#2563eb',
+      weight: 5,
+      opacity: 0.85,
+      dashArray: '10, 10'
+    }).addTo(map);
+
+    routeLine.bindPopup('Optimized logistics route starting and ending at the Central Warehouse.');
+
+    const allPoints = [warehouse.coords, ...suppliers.map(s => s.coords)];
+
+    const boundsGroup = new L.featureGroup(
+      allPoints.map(point => L.marker(point))
+    );
+
+    map.fitBounds(boundsGroup.getBounds().pad(0.2));
+  </script>
+
+</body>
+</html>
